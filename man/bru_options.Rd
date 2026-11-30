@@ -161,13 +161,17 @@ components, predictor, and post-predictor transformations
 (new from \verb{2.14.1.9008}).}
 }
 }
-\item{finite_diff}{One of
+\item{finite_diff}{The finite difference method for the derivatives of
+non-linear predictors. One of
 \describe{
-\item{'forward'}{Use onesided finite differences.}
-\item{'central'}{Use symmetric differences.}
+\item{'forward'}{Use onesided finite differences, with a fixed step
+size (the default).}
+\item{'central'}{Use symmetric differences, with step size
+\code{.Machine$double.eps^(1/3) * max(1, abs(x))} for a variable with value
+\code{x}. More accurate, at the cost of one more predictor evaluation per
+variable.}
 }
 }
-\item{taylor}{'pandemic' (the default from version \verb{2.1.15}).}
 \item{search}{Either 'all' (default), to use all available line search
 methods, or one or more of
 \describe{

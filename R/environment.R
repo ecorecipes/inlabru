@@ -775,15 +775,18 @@ bru_options_default <- function() {
       #' }
       #' }
       agg = "fullchain",
-      #' \item{finite_diff}{One of
+      #' \item{finite_diff}{The finite difference method for the derivatives of
+      #' non-linear predictors. One of
       #' \describe{
-      #' \item{'forward'}{Use onesided finite differences.}
-      #' \item{'central'}{Use symmetric differences.}
+      #' \item{'forward'}{Use onesided finite differences, with a fixed step
+      #'   size (the default).}
+      #' \item{'central'}{Use symmetric differences, with step size
+      #'   `.Machine$double.eps^(1/3) * max(1, abs(x))` for a variable with value
+      #'   `x`. More accurate, at the cost of one more predictor evaluation per
+      #'   variable.}
       #' }
       #' }
       finite_diff = "forward",
-      #' \item{taylor}{'pandemic' (the default from version `2.1.15`).}
-      taylor = "pandemic",
       #' \item{search}{Either 'all' (default), to use all available line search
       #' methods, or one or more of
       #' \describe{
@@ -1023,6 +1026,24 @@ bru_options_check <- function(options, ignore_null = TRUE) {
       if (!is.numeric(opt) || opt <= 0) {
         ok <- FALSE
         warning("'bru_max_iter' should be a positive integer.")
+      }
+    }
+    if (name == "bru_method") {
+      finite_diff <- opt[["finite_diff"]]
+      if (
+        !is.null(finite_diff) &&
+          !(is.character(finite_diff) &&
+            (length(finite_diff) == 1L) &&
+            (finite_diff %in% c("forward", "central")))
+      ) {
+        ok <- FALSE
+        warning("'bru_method$finite_diff' should be 'forward' or 'central'.")
+      }
+      if (!is.null(opt[["taylor"]])) {
+        warning(
+          "'bru_method$taylor' has had no effect since the removal of the ",
+          "'legacy' linearisation method, and is ignored."
+        )
       }
     }
   }

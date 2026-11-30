@@ -31,7 +31,14 @@ bru_compute_linearisation <- function(...) {
 #' @param used A [bru_used()] object for the predictor expression
 #' @param is_rowwise logical; If `FALSE`, the predictor expression may
 #' involve several rows of the input data to influence the same row.
-#' @param eps The finite difference step size
+#' @param eps The finite difference step size. For `"forward"` differences, the
+#'   absolute step size. For `"central"` differences, the step for a state
+#'   variable with value `x` is `eps * max(1, abs(x))`. For `bru_obs_list`, if
+#'   `NULL` (default), `1e-5` for `"forward"` and `.Machine$double.eps^(1/3)`
+#'   for `"central"` differences.
+#' @param finite_diff The finite difference method, `"forward"` or
+#'   `"central"`. For `bru_obs_list`, if `NULL` (default), taken from the
+#'   `bru_method$finite_diff` option, see [bru_options()].
 #' @param n_pred The length of the predictor expression. If not `NULL`, scalar
 #' predictor evaluations are expanded to vectors of length `n_pred`.
 #'
@@ -124,9 +131,13 @@ bru_compute_linearisation.bru_comp <- function(
     }
     if (length(row_subset) > 0) {
       if (symmetric_diffs) {
+        # Steps scaled to the state value; use the steps actually taken
+        x <- state[[label]][k]
+        h <- eps * max(1, abs(x))
+        steps <- c((x - h) - x, (x + h) - x)
         state_eps <- list(state, state)
-        state_eps[[1]][[label]][k] <- state[[label]][k] - eps
-        state_eps[[2]][[label]][k] <- state[[label]][k] + eps
+        state_eps[[1]][[label]][k] <- x + steps[1]
+        state_eps[[2]][[label]][k] <- x + steps[2]
       } else {
         state_eps <- state
         state_eps[[label]][k] <- state[[label]][k] + eps
@@ -160,9 +171,9 @@ bru_compute_linearisation.bru_comp <- function(
               }
             }
             effects_eps[[1]][[label]] <-
-              effects_eps[[1]][[label]] - Ak[row_subset] * eps
+              effects_eps[[1]][[label]] + Ak[row_subset] * steps[1]
             effects_eps[[2]][[label]] <-
-              effects_eps[[2]][[label]] + Ak[row_subset] * eps
+              effects_eps[[2]][[label]] + Ak[row_subset] * steps[2]
           } else {
             for (label_loop in names(effects)) {
               if (NROW(effects[[label_loop]]) == 1) {
@@ -177,8 +188,10 @@ bru_compute_linearisation.bru_comp <- function(
         } else {
           if (symmetric_diffs) {
             effects_eps <- list(effects, effects)
-            effects_eps[[1]][[label]] <- effects_eps[[1]][[label]] - Ak * eps
-            effects_eps[[2]][[label]] <- effects_eps[[2]][[label]] + Ak * eps
+            effects_eps[[1]][[label]] <-
+              effects_eps[[1]][[label]] + Ak * steps[1]
+            effects_eps[[2]][[label]] <-
+              effects_eps[[2]][[label]] + Ak * steps[2]
           } else {
             effects_eps <- effects
             effects_eps[[label]] <- effects_eps[[label]] + Ak * eps
@@ -214,12 +227,10 @@ bru_compute_linearisation.bru_comp <- function(
       )
       # Store sparse triplet information
       if (symmetric_diffs) {
-        if (assume_rowwise) {
-          values <- (pred_eps[, 2] - pred_eps[, 1]) / 2
-        } else {
-          values <- (pred_eps[, 2] - pred_eps[, 1]) / 2
-        }
+        values <- pred_eps[, 2] - pred_eps[, 1]
+        step <- steps[2] - steps[1]
       } else {
+        step <- eps
         if (!all(is.finite(pred_eps))) {
           warning(
             "Non-finite (-Inf/Inf/NaN) entries detected in predictor '",
@@ -251,7 +262,7 @@ bru_compute_linearisation.bru_comp <- function(
         triplets$i[[k]] <- which(nonzero)
       }
       triplets$j[[k]] <- rep(k, sum(nonzero))
-      triplets$x[[k]] <- values[nonzero] / eps
+      triplets$x[[k]] <- values[nonzero] / step
     }
   }
   B <- Matrix::sparseMatrix(
@@ -378,10 +389,18 @@ bru_compute_linearisation.bru_obs_list <- function(
   input,
   state,
   comp_simple,
-  eps = 1e-5,
+  eps = NULL,
+  finite_diff = NULL,
   ...
 ) {
-  # TODO: set the eps default more intelligently
+  if (is.null(finite_diff)) {
+    finite_diff <- bru_options_get("bru_method")[["finite_diff"]]
+  }
+  finite_diff <- match.arg(finite_diff, c("forward", "central"))
+  if (is.null(eps)) {
+    # TODO: set the eps default more intelligently
+    eps <- if (finite_diff == "central") .Machine$double.eps^(1 / 3) else 1e-5
+  }
   lapply(seq_along(lhoods), function(idx) {
     x <- lhoods[[idx]]
     bru_compute_linearisation(
@@ -392,6 +411,7 @@ bru_compute_linearisation.bru_obs_list <- function(
       state = state,
       comp_simple = comp_simple[[idx]],
       eps = eps,
+      finite_diff = finite_diff,
       ...
     )
   })

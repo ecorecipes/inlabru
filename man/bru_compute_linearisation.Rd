@@ -46,7 +46,8 @@ bru_compute_linearisation(...)
   input,
   state,
   comp_simple,
-  eps = 1e-05,
+  eps = NULL,
+  finite_diff = NULL,
   ...
 )
 
@@ -90,10 +91,18 @@ expression
 \item{is_rowwise}{logical; If \code{FALSE}, the predictor expression may
 involve several rows of the input data to influence the same row.}
 
-\item{eps}{The finite difference step size}
+\item{eps}{The finite difference step size. For \code{"forward"} differences, the
+absolute step size. For \code{"central"} differences, the step for a state
+variable with value \code{x} is \code{eps * max(1, abs(x))}. For \code{bru_obs_list}, if
+\code{NULL} (default), \code{1e-5} for \code{"forward"} and \code{.Machine$double.eps^(1/3)}
+for \code{"central"} differences.}
 
 \item{n_pred}{The length of the predictor expression. If not \code{NULL}, scalar
 predictor evaluations are expanded to vectors of length \code{n_pred}.}
+
+\item{finite_diff}{The finite difference method, \code{"forward"} or
+\code{"central"}. For \code{bru_obs_list}, if \code{NULL} (default), taken from the
+\code{bru_method$finite_diff} option, see \code{\link[=bru_options]{bru_options()}}.}
 
 \item{lhood}{A \code{bru_obs} object}
 
