@@ -37,7 +37,8 @@ values are
 \item{"logitaverage"}{\link{bm_logitaverage}\verb{()}, like
 \code{type = "logitsum_logit"} with \code{rescale = TRUE}.}
 \item{"logitsum_logit"}{
-\link{bm_logitsum}\verb{(rescale = rescale, link = "logit")}}
+\link{bm_logitsum}\verb{(rescale = TRUE, link = "logit")}, the same as
+\code{"logitaverage"}, since \code{link = "logit"} requires \code{rescale = TRUE}}
 \item{"logitsum_log"}{
 \link{bm_logitsum}\verb{(rescale = rescale, link = "log")}}
 \item{"logitsum_identity"}{

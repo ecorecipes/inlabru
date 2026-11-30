@@ -471,6 +471,14 @@ test_that("logitsum logit mapper", {
     plogis(val),
     tolerance = lowtol
   )
+
+  # The type name, as used by bru_obs(aggregate = "logitsum_logit")
+  mapper <- bm_aggregate(type = "logitsum_logit")
+  expect_equal(ibm_eval(mapper, input = input, state = state), val)
+  expect_equal(
+    ibm_eval(mapper, input = input, state = state),
+    ibm_eval(bm_logitaverage(), input = input, state = state)
+  )
 })
 
 
