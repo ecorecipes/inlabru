@@ -119,3 +119,19 @@ test_that("2D LGCP modelling on the globe", {
     tolerance = midtol
   )
 })
+
+
+test_that("sample.lgcp on the globe", {
+  withr::local_seed(1L)
+
+  mesh <- fmesher::fm_rcdt_2d_inla(globe = 2, crs = fmesher::fm_crs("globe"))
+  # Constant intensity, about 500 points on the whole globe
+  loglambda <- rep(log(500 / (4 * pi * 6371^2)), mesh$n)
+
+  for (strategy in c("triangulated", "spherical", "sliced-spherical")) {
+    points <- sample.lgcp(mesh, loglambda, strategy = strategy)
+    expect_s3_class(points, "sf")
+    expect_gt(NROW(points), 400)
+    expect_lt(NROW(points), 600)
+  }
+})
