@@ -3394,7 +3394,7 @@ ibm_jacobian.bm_marginal <- function(
       reverse = TRUE
     )
     if (!is.null(mapper[["dqfun"]])) {
-      dq <- do.call(mapper[["dqfun"]], c(list(val), mapper$param))
+      dq <- do.call(mapper[["dqfun"]], c(list(pnorm(val)), mapper$param))
       der <- dq / dnorm(val)
     } else {
       # if (!is.null(mapper[["dfun"]])) {

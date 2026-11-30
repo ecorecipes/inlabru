@@ -969,6 +969,14 @@ test_that("Marginal mapper", {
   # rbind(diag(jac1), diag(jac1_d), diag(jac1_dq))
   expect_equal(sum(abs(diag(jac1) - diag(jac1_d))), 0, tolerance = lowtol)
   expect_equal(sum(abs(diag(jac1_d) - diag(jac1_dq))), 0, tolerance = lowtol)
+
+  # The inverse mapper's jacobian is the reciprocal of the forward one
+  m2_d <- bm_marginal(qexp, pexp, dexp, rate = 1 / 8, inverse = TRUE)
+  m2_dq <- bm_marginal(qexp, pexp, NULL, dqexp, rate = 1 / 8, inverse = TRUE)
+  jac2_d <- ibm_jacobian(m2_d, state = val1)
+  jac2_dq <- ibm_jacobian(m2_dq, state = val1)
+  expect_equal(diag(jac2_d), 1 / diag(jac1_d))
+  expect_equal(diag(jac2_dq), 1 / diag(jac1_d))
 })
 
 
