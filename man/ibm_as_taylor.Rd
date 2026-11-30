@@ -33,7 +33,15 @@ ibm_as_taylor(mapper, input, state = NULL, ...)
   inla_f = FALSE
 )
 
-\method{ibm_as_taylor}{bru_obs}(mapper, input, state, ..., multi = FALSE, comp_mappers)
+\method{ibm_as_taylor}{bru_obs}(
+  mapper,
+  input,
+  state,
+  ...,
+  multi = FALSE,
+  comp_mappers,
+  eval_fun = NULL
+)
 
 \method{ibm_as_taylor}{bru_obs_list}(
   mapper,

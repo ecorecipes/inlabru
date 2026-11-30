@@ -165,3 +165,35 @@ test_that("bru: predict with _eval", {
 
   expect_equal(pred$B, pred$A)
 })
+
+
+test_that("bru: _eval in the predictor", {
+  skip_on_cran()
+  local_bru_safe_inla()
+
+  withr::local_seed(1L)
+  n <- 50
+  data <- data.frame(x = seq_len(n), y = rnorm(n, sin(seq_len(n) / 8), 0.3))
+  cmp <- ~ Intercept(1) +
+    field(x, model = "rw1", values = seq_len(n), scale.model = TRUE)
+
+  # field_eval(x) gives the same values as field, but through the general
+  # predictor evaluation
+  fit_eval <- bru(
+    cmp,
+    bru_obs(y ~ Intercept + field_eval(x), data = data),
+    options = list(bru_method = list(autodiff = "fullchain"))
+  )
+  fit <- bru(cmp, bru_obs(y ~ Intercept + field, data = data))
+
+  expect_equal(
+    fit_eval$summary.fixed$mean,
+    fit$summary.fixed$mean,
+    tolerance = lowtol
+  )
+  expect_equal(
+    fit_eval$summary.random$field$mean,
+    fit$summary.random$field$mean,
+    tolerance = lowtol
+  )
+})

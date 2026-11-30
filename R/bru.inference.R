@@ -4374,7 +4374,8 @@ nonlin_predictor <- function(param, state) {
     param[["lhoods"]],
     input = param[["input"]],
     state = state,
-    comp_mappers = param[["comp_simple"]]
+    comp_mappers = param[["comp_simple"]],
+    eval_fun = bru_eval_fun(param[["model"]])
   )
   res
 }
