@@ -664,11 +664,16 @@ bru_options <- function(...) {
 
   options <- new_bru_options()
   for (k in seq_along(input_options)) {
-    if (inherits(input_options[[k]], "bru_options")) {
-      options <- modifyList(options, input_options[[k]], keep.null = TRUE)
+    input <- if (inherits(input_options[[k]], "bru_options")) {
+      input_options[[k]]
     } else {
-      options <- modifyList(options, input_options[k], keep.null = TRUE)
+      input_options[k]
     }
+    # Values that are objects, such as a bru fit given as bru_initial, are
+    # replaced as a whole; modifyList() would merge them element by element
+    is_obj <- vapply(input, is.object, TRUE)
+    options <- modifyList(options, input[!is_obj], keep.null = TRUE)
+    options[names(input)[is_obj]] <- input[is_obj]
   }
 
   options
