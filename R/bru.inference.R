@@ -4290,7 +4290,7 @@ bru_summarise <- function(
     # Get 3rd and 4rt central moments
     # Use 1/N normalisation of the sample sd
     skew <- rowMeans(
-      ((data - smy$mean) / smy$sd)^3 * (N / (N - 1))^3,
+      ((data - smy$mean) / smy$sd)^3 * (N / (N - 1))^(3 / 2),
       na.rm = TRUE
     )
     if (max_moment >= 3) {
@@ -4302,7 +4302,7 @@ bru_summarise <- function(
     ekurtosis <- pmax(
       skew^2 - 2,
       rowMeans(
-        ((data - smy$mean) / smy$sd)^4 * (N / (N - 1))^4 - 3,
+        ((data - smy$mean) / smy$sd)^4 * (N / (N - 1))^2 - 3,
         na.rm = TRUE
       )
     )
