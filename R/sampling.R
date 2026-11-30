@@ -400,7 +400,7 @@ sample.lgcp <- function(
           y <- r * sin(t)
 
           points <- sf::st_as_sf(
-            as.data.frame(x, y, z),
+            data.frame(x = x, y = y, z = z),
             coords = seq_len(3),
             crs = internal.crs
           )
@@ -463,14 +463,14 @@ sample.lgcp <- function(
           y <- r * sin(angle)
 
           points <- sf::st_as_sf(
-            as.data.frame(x, y, z),
+            data.frame(x = x, y = y, z = z),
             coords = seq_len(3),
             crs = internal.crs
           )
 
           proj <- fmesher::fm_basis(mesh, points, full = TRUE)
           lambda_ratio <- exp(as.vector(proj$A %*% loglambda) - lambda_max)
-          keep <- proj$ok & (runif(Npoints) <= lambda_ratio)
+          keep <- proj$ok & (runif(n.points) <= lambda_ratio)
           sampled.points[[k]] <- points[keep, , drop = FALSE]
 
           n.keep <- n.keep + sum(keep)
