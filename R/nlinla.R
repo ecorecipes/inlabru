@@ -127,7 +127,13 @@ bru_compute_linearisation.bru_comp <- function(
       row_subset <- seq_len(NROW(pred0))
     } else {
       Ak <- A[, k, drop = TRUE]
-      row_subset <- which(Ak != 0.0)
+      # With <label>_latent, the predictor can depend on every latent value,
+      # also on those that the component's input does not reach
+      row_subset <- if (allow_latent) {
+        seq_len(NROW(pred0))
+      } else {
+        which(Ak != 0.0)
+      }
     }
     if (length(row_subset) > 0) {
       if (symmetric_diffs) {
