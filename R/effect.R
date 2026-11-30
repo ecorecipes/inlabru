@@ -346,6 +346,10 @@ bru_comp.character <- function(
       }
     } else if ("graph" %in% arg_names) {
       n <- INLA::inla.read.graph(list(...)[["graph"]], size.only = TRUE)
+      if (identical(model, "besag2")) {
+        # besag2 holds two scaled copies of the field
+        n <- 2L * n
+      }
     }
   }
 
