@@ -2530,10 +2530,11 @@ bm_aggregate <- function(rescale = FALSE, n_block = NULL, type = NULL) {
       ))
     } else if (type == "logitsum_logit") {
       #' \item{"logitsum_logit"}{
-      #' [bm_logitsum]`(rescale = rescale, link = "logit")`}
+      #' [bm_logitsum]`(rescale = TRUE, link = "logit")`, the same as
+      #' `"logitaverage"`, since `link = "logit"` requires `rescale = TRUE`}
       return(bm_logitsum(
         n_block = n_block,
-        rescale = rescale,
+        rescale = TRUE,
         link = "logit"
       ))
     } else if (type == "logitsum_log") {
