@@ -882,13 +882,13 @@ bru_options_deprecated <- function(args) {
       }
     }
     deprecated_args <- deprecated_args[!depr_list]
-    if (any(nzchar(names(deprecated_args)) == 0)) {
+    if (any(nzchar(unlist(deprecated_args)) == 0)) {
       warning(glue(
         "Ignoring deprecated global options ",
         glue_collapse(
           glue(
             "'{depr}'",
-            depr = names(deprecated_args)[nzchar(names(deprecated_args)) == 0]
+            depr = names(deprecated_args)[nzchar(unlist(deprecated_args)) == 0]
           ),
           sep = ", "
         ),
@@ -896,9 +896,9 @@ bru_options_deprecated <- function(args) {
       ))
       names_args <- setdiff(
         names_args,
-        names(deprecated_args)[nzchar(names(deprecated_args)) == 0]
+        names(deprecated_args)[nzchar(unlist(deprecated_args)) == 0]
       )
-      deprecated_args <- deprecated_args[nzchar(names(deprecated_args)) > 0]
+      deprecated_args <- deprecated_args[nzchar(unlist(deprecated_args)) > 0]
       args <- args[names_args]
     }
     if (length(deprecated_args) > 0) {
