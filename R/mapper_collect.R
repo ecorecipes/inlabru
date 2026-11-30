@@ -142,6 +142,18 @@ ibm_values.bm_collect <- function(mapper, inla_f = FALSE, multi = FALSE, ...) {
 }
 
 #' @export
+#' @rdname ibm_inla_subset
+ibm_inla_subset.bm_collect <- function(mapper, ...) {
+  # For a hidden collection, INLA sees the first sub-mapper's states, which
+  # come first. (Matching values, as the default method does, would compare
+  # the collection's positions with the first sub-mapper's input values.)
+  if (isTRUE(mapper[["hidden"]])) {
+    return(seq_len(mapper[["n"]]) <= mapper[["n_multi"]][[1]])
+  }
+  NextMethod()
+}
+
+#' @export
 #' @rdname ibm_is_linear
 #'
 ibm_is_linear.bm_collect <- function(

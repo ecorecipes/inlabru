@@ -3589,6 +3589,13 @@ ibm_n_output.bm_pipe <- function(
 #' @export
 #' @rdname ibm_values
 #'
+#' @export
+#' @rdname ibm_inla_subset
+ibm_inla_subset.bm_pipe <- function(mapper, ...) {
+  # The latent states are those of the first mapper
+  ibm_inla_subset(mapper[["mappers"]][[1]], ...)
+}
+
 ibm_values.bm_pipe <- function(mapper, ...) {
   ibm_values(mapper[["mappers"]][[1]], ...)
 }
@@ -3848,6 +3855,14 @@ ibm_n_output.bm_multi <- function(mapper, input, ...) {
 #' @export
 #' @rdname ibm_values
 #'
+#' @export
+#' @rdname ibm_inla_subset
+ibm_inla_subset.bm_multi <- function(mapper, ...) {
+  subsets <- lapply(mapper[["mappers"]], ibm_inla_subset)
+  # The first sub-mapper varies fastest, as in ibm_values(multi = TRUE)
+  as.vector(Reduce(function(a, b) outer(a, b, "&"), subsets))
+}
+
 ibm_values.bm_multi <- function(mapper, inla_f = FALSE, multi = FALSE, ...) {
   if (multi) {
     vals <- if (inla_f) {
