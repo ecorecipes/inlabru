@@ -39,4 +39,13 @@ test_that("Expr mapper", {
     dims = c(3, 5)
   )
   expect_equal(A, A_reference, tolerance = lowtol)
+
+  A <- ibm_jacobian(
+    mapper,
+    input = list(),
+    state = state,
+    data = list(data = dat),
+    finite_diff = "central"
+  )
+  expect_equal(A, A_reference, tolerance = 1e-9)
 })

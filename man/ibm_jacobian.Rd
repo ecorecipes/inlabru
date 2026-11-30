@@ -102,7 +102,8 @@ ibm_jacobian(mapper, input, state = NULL, inla_f = FALSE, ...)
   data = NULL,
   multi = FALSE,
   offset = NULL,
-  eps = 1e-06,
+  eps = NULL,
+  finite_diff = NULL,
   .envir = rlang::caller_env()
 )
 
@@ -191,7 +192,14 @@ see \code{\link[=bm_expr]{bm_expr()}}}
 \item{offset}{The offset value, pre-calculated by \code{\link[=ibm_eval.bm_expr]{ibm_eval.bm_expr()}}.}
 
 \item{eps}{The finite difference step size to use for numerical
-differentiation. Default is \code{1e-6}.}
+differentiation. For \code{"forward"} differences, the absolute step size, by
+default \code{1e-6}. For \code{"central"} differences, the step for a variable with
+value \code{x} is \code{eps * max(1, abs(x))}, by default with
+\code{eps = .Machine$double.eps^(1/3)}.}
+
+\item{finite_diff}{The finite difference method for numerical
+differentiation, \code{"forward"} or \code{"central"}. If \code{NULL} (default), taken from
+the \code{bru_method$finite_diff} option, see \code{\link[=bru_options]{bru_options()}}.}
 
 \item{.envir}{The environment for the expression evaluation. By default, this
 is set to the caller environment.}

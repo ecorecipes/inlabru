@@ -145,7 +145,6 @@ test_that("Linearisation", {
           control.inla = list(int.strategy = "eb"),
           bru_verbose = FALSE,
           bru_method = list(
-            taylor = "pandemic",
             search = "all"
           )
         )
@@ -289,4 +288,54 @@ test_that("Linearisation 2", {
   expect_lt(max(abs(A[[1]][[1]]$jacobian$x[1, 1:n] - True)), 1e-5)
   expect_lt(max(abs(B[[1]][[1]]$jacobian$x[1, 1:n] - True)), 5e-7)
   expect_lt(max(abs(C[[1]][[1]]$jacobian$x[1, 1:n] - True)), 1e-5)
+})
+
+
+test_that("Linearisation with central finite differences", {
+  skip_on_cran()
+  local_bru_safe_inla()
+
+  data <- data.frame(distance = seq(0.1, 8, length.out = 47), y = 0)
+  sigma <- 3
+  exact <- data$distance^2 / sigma^3
+
+  # The effect, and the latent variable (fullchain only)
+  cases <- list(
+    list(
+      formula = y ~ log(exp(-0.5 * (distance / sigma)^2)),
+      autodiff = c("fullchain", "pandemic")
+    ),
+    list(
+      formula = y ~ log(exp(-0.5 * (distance / sigma_latent)^2)),
+      autodiff = "fullchain"
+    )
+  )
+  for (case in cases) {
+    model <- bru_model(~ -1 + sigma(1), bru_obs(case$formula, data = data))
+    inp <- bru_input(model, inla_f = TRUE)
+    for (autodiff in case$autodiff) {
+      err <- list()
+      for (finite_diff in c("forward", "central")) {
+        local_bru_options_set(
+          bru_method = list(autodiff = autodiff, finite_diff = finite_diff)
+        )
+        if (identical(autodiff, "fullchain")) {
+          lin <- ibm_as_taylor(model, input = inp, state = list(sigma = sigma))
+        } else {
+          comp_lin <- ibm_as_taylor(model, input = inp, state = NULL)
+          lin <- bru_compute_linearisation(
+            model,
+            lhoods = model$lhoods,
+            input = inp,
+            state = list(sigma = sigma),
+            comp_simple = comp_lin
+          )
+        }
+        A <- ibm_jacobian(lin[[1]], multi = TRUE, inla_f = TRUE)[["sigma"]]
+        err[[finite_diff]] <- max(abs(as.vector(A) - exact)) / max(exact)
+      }
+      expect_lt(err[["forward"]], 1e-4)
+      expect_lt(err[["central"]], 1e-8)
+    }
+  }
 })

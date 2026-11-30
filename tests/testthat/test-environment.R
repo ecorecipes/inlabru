@@ -18,3 +18,20 @@ test_that("bru_log", {
   expect_length(bru_log()["bookmark 1"], 2L)
   expect_length(bru_log()["bookmark 2"], 1L)
 })
+
+
+test_that("bru_options_check of bru_method", {
+  expect_true(
+    bru_options_check(bru_options(bru_method = list(finite_diff = "central")))
+  )
+  expect_warning(
+    expect_false(
+      bru_options_check(bru_options(bru_method = list(finite_diff = "none")))
+    ),
+    "finite_diff"
+  )
+  expect_warning(
+    bru_options_check(bru_options(bru_method = list(taylor = "legacy"))),
+    "taylor"
+  )
+})

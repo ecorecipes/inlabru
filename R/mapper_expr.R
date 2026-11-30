@@ -422,9 +422,11 @@ ibm_jacobian_bm_expr_var <- function(
   offset,
   n_output = NROW(offset),
   eps = 1e-6,
+  finite_diff = "forward",
   .envir = rlang::caller_env(),
   ...
 ) {
+  central <- identical(finite_diff, "central")
   n_offset <- NROW(offset)
   if (is.null(state[[var]]) || (length(state[[var]]) == 0L)) {
     # Zero-column matrix, since there are no latent state variables.
@@ -458,17 +460,47 @@ ibm_jacobian_bm_expr_var <- function(
     B <- Matrix::Matrix(0.0, n_offset, N)
     derived_eps <- derived
     for (nm in affected_nms) {
-      derived_eps[[nm]] <- derived[[nm]] + eps
-      offset_eps <- ibm_eval(
-        mapper,
-        input,
-        state,
-        derived = derived_eps,
-        data = data,
-        .envir = .envir,
-        ...
-      )
-      the_diff <- (offset_eps - offset) / eps
+      if (central) {
+        # Symmetric differences, with steps scaled to the values. Divide by
+        # the steps actually taken.
+        h <- eps * pmax(1, abs(derived[[nm]]))
+        derived_plus <- derived[[nm]] + h
+        derived_minus <- derived[[nm]] - h
+        derived_eps[[nm]] <- derived_plus
+        offset_plus <- ibm_eval(
+          mapper,
+          input,
+          state,
+          derived = derived_eps,
+          data = data,
+          .envir = .envir,
+          ...
+        )
+        derived_eps[[nm]] <- derived_minus
+        offset_minus <- ibm_eval(
+          mapper,
+          input,
+          state,
+          derived = derived_eps,
+          data = data,
+          .envir = .envir,
+          ...
+        )
+        the_diff <- (offset_plus - offset_minus) /
+          (derived_plus - derived_minus)
+      } else {
+        derived_eps[[nm]] <- derived[[nm]] + eps
+        offset_eps <- ibm_eval(
+          mapper,
+          input,
+          state,
+          derived = derived_eps,
+          data = data,
+          .envir = .envir,
+          ...
+        )
+        the_diff <- (offset_eps - offset) / eps
+      }
       nonzero <- the_diff != 0.0
       if ((n_offset > 1L) && (nrow(A_affected[[nm]]) == 1L)) {
         B <- B + Matrix::Matrix(the_diff, n_offset, 1L) %*% A_affected[[nm]]
@@ -503,30 +535,46 @@ ibm_jacobian_bm_expr_var <- function(
   for (k in seq_len(N)) {
     Ak <- lapply(A_affected, function(AA) AA[, k, drop = TRUE])
 
-    state_eps <- state
-    state_eps[[var]][k] <- state_eps[[var]][k] + eps
-    derived_eps <- derived
-    for (nm in affected_nms) {
-      # row_subset <- (Ak[[nm]] != 0.0)
-      # row_subset <- which(row_subset)
-      # derived_eps[[nm]][row_subset] <-
-      #   derived_eps[[nm]][row_subset] + Ak[[nm]][row_subset] * eps
-      derived_eps[[nm]] <-
-        derived_eps[[nm]] + Ak[[nm]] * eps
+    if (central) {
+      # Symmetric differences, with a step scaled to the value. Use the steps
+      # actually taken.
+      x <- state[[var]][k]
+      h <- eps * max(1, abs(x))
+      steps <- c((x + h) - x, (x - h) - x)
+    } else {
+      steps <- eps
     }
-    offset_eps <- ibm_eval(
-      mapper,
-      input,
-      state_eps,
-      derived = derived_eps,
-      data = data,
-      .envir = .envir,
-      ...
-    )
+    offset_eps <- vector("list", length(steps))
+    for (s in seq_along(steps)) {
+      state_eps <- state
+      state_eps[[var]][k] <- state_eps[[var]][k] + steps[s]
+      derived_eps <- derived
+      for (nm in affected_nms) {
+        # row_subset <- (Ak[[nm]] != 0.0)
+        # row_subset <- which(row_subset)
+        # derived_eps[[nm]][row_subset] <-
+        #   derived_eps[[nm]][row_subset] + Ak[[nm]][row_subset] * eps
+        derived_eps[[nm]] <-
+          derived_eps[[nm]] + Ak[[nm]] * steps[s]
+      }
+      offset_eps[[s]] <- ibm_eval(
+        mapper,
+        input,
+        state_eps,
+        derived = derived_eps,
+        data = data,
+        .envir = .envir,
+        ...
+      )
+    }
 
-    the_diff <- (offset_eps - offset) / eps
-
-    nonzero <- is.finite(offset_eps)
+    if (central) {
+      the_diff <- (offset_eps[[1]] - offset_eps[[2]]) / (steps[1] - steps[2])
+      nonzero <- is.finite(offset_eps[[1]]) & is.finite(offset_eps[[2]])
+    } else {
+      the_diff <- (offset_eps[[1]] - offset) / eps
+      nonzero <- is.finite(offset_eps[[1]])
+    }
     if (!all(nonzero)) {
       warning(
         "Non-finite (-Inf/Inf/NaN) entries detected in predictor ",
@@ -564,8 +612,14 @@ ibm_jacobian_bm_expr_var <- function(
 #' Missing entries are treated as all-zero matrices.
 #' @param data A list with data objects, with the main object called `data`;
 #' see [bm_expr()]
+#' @param finite_diff The finite difference method for numerical
+#' differentiation, `"forward"` or `"central"`. If `NULL` (default), taken from
+#' the `bru_method$finite_diff` option, see [bru_options()].
 #' @param eps The finite difference step size to use for numerical
-#' differentiation. Default is `1e-6`.
+#' differentiation. For `"forward"` differences, the absolute step size, by
+#' default `1e-6`. For `"central"` differences, the step for a variable with
+#' value `x` is `eps * max(1, abs(x))`, by default with
+#' `eps = .Machine$double.eps^(1/3)`.
 #' @inheritParams bm_expr .envir
 #' @export
 #'
@@ -580,9 +634,17 @@ ibm_jacobian.bm_expr <- function(
   data = NULL,
   multi = FALSE,
   offset = NULL,
-  eps = 1e-6,
+  eps = NULL,
+  finite_diff = NULL,
   .envir = rlang::caller_env()
 ) {
+  if (is.null(finite_diff)) {
+    finite_diff <- bru_options_get("bru_method")[["finite_diff"]]
+  }
+  finite_diff <- match.arg(finite_diff, c("forward", "central"))
+  if (is.null(eps)) {
+    eps <- if (finite_diff == "central") .Machine$double.eps^(1 / 3) else 1e-6
+  }
   if (is.null(offset)) {
     offset <- ibm_eval(
       mapper,
@@ -641,6 +703,7 @@ ibm_jacobian.bm_expr <- function(
         var = var,
         offset = offset,
         eps = eps,
+        finite_diff = finite_diff,
         .envir = .envir
       )
     }
