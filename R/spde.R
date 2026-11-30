@@ -125,7 +125,7 @@ materncov.bands <- function(
   probs <- c((1 - quantile) / 2, 0.5, (1 + quantile) / 2)
   if (is.null(log.variance)) {
     qq <- qnorm(probs)
-    kappas <- sqrt(8 * nu) / exp(log.range$mean + log.range$sd * rev(qq))
+    kappas <- sqrt(8 * nu) / exp(log.range$mean + log.range$sd * qq)
     out <- data.frame(
       lower = calc.corr(dist, kappas[1]),
       median = calc.corr(dist, kappas[2]),
