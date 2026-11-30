@@ -1280,7 +1280,8 @@ ibm_as_taylor.bru_obs <- function(
   state,
   ...,
   multi = FALSE,
-  comp_mappers
+  comp_mappers,
+  eval_fun = NULL
 ) {
   stopifnot(isTRUE(multi))
   eval2 <- ibm_eval2(
@@ -1288,7 +1289,8 @@ ibm_as_taylor.bru_obs <- function(
     input = input,
     state = state,
     multi = TRUE,
-    comp_mappers = comp_mappers
+    comp_mappers = comp_mappers,
+    eval_fun = eval_fun
   )
 
   for (nm in names(state)) {
