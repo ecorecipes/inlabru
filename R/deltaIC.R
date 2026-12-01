@@ -139,6 +139,7 @@ lgcp_IC <- function(fit, data, predictor, domain, samplers, n.samples = 2000L) {
       eta <- {{
                {pred_text}
              }}
+      eta <- rep_len(eta, length(part))
       log_lambda_y <- eta[part == "Y"]
       lambda_y <- exp(log_lambda_y)
       # Full domain
