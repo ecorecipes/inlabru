@@ -23,9 +23,19 @@ meant for upstream. This fork is not a separate line of development.
 | `fix/003-sample-lgcp-spherical-strategies` | `sample.lgcp()`: the spherical strategies always fail |
 | `fix/004-forward-difference-jacobian` | linearisation by forward differences with a fixed step; `bru_method$finite_diff` and `bru_method$taylor` never read |
 | `fix/005-logitsum-logit-string` | `aggregate = "logitsum_logit"` always errors |
+| `fix/006-augmented-model-inla-subset` | augmented models (crw2, fgn, fgn2, ...): INLA gets the wrong nodes unless the inputs are 1, ..., n |
+| `fix/007-besag2-component-size` | besag2 components fail without `n` (set to the graph's size) |
+| `fix/008-deprecated-option-ignore-branch` | `bru_options_deprecated()`: options to be ignored are "converted" to `""` |
+| `fix/009-bru-summarise-moment-scaling` | `bru_summarise()`: skewness and excess kurtosis scaled by the wrong powers |
+| `fix/010-pandemic-latent-unreached-nodes` | `autodiff = "pandemic"`: latent nodes used only through `<label>_latent` are never updated |
+| `fix/011-bru-initial-fit-crash` | `bru(options = list(bru_initial = <bru fit>))` fails in `c.bru_log()` |
+| `fix/012-materncov-bands-correlation-swapped` | `materncov.bands()`: the correlation band's lower and upper bounds are swapped |
+| `fix/013-materncov-bands-covariance-sd0` | `materncov.bands()`: no covariance band when the log-variance sd is 0 |
+| `fix/014-spde-posterior-alpha` | `spde.posterior()` draws the Matern curves with alpha = 2 for every model |
 
 Each commit message explains the bug, the fix and the tests. The commits on
-`fixes` are the topic commits applied in order. The default behaviour is
+`fixes` are the topic commits applied in order; the tests of 006–014 are in
+new test files of their own. The default behaviour is
 unchanged, apart from the bug fixes themselves. For example,
 `bru_method$finite_diff` still defaults to `"forward"`, with the same steps as
 before.
