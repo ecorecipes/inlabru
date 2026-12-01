@@ -142,7 +142,7 @@ materncov.bands <- function(
       median = calc.cov(dist, kappa, exp(log.variance$mean)),
       upper = -Inf
     )
-    if (log.variance$sd == 0) {
+    if (log.variance$sd == 0 && log.range$sd == 0) {
       out$lower <- out$median
       out$upper <- out$median
     } else {
