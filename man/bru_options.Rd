@@ -215,10 +215,13 @@ after altering according to the needs of the inlabru method.
 
 Warning:
 Due to how inlabru currently constructs the \code{inla()} call, the \code{mean},
-\code{prec}, \code{mean.intercept}, and \code{prec.intercept} settings in
-\code{control.fixed} will have no effect. Until a more elegant alternative
-has been implemented, use explicit \code{mean.linear} and \code{prec.linear}
-specifications in each \code{model="linear"} component instead.
+\code{prec}, \code{mean.intercept}, \code{prec.intercept}, \code{cdf} and \code{quantiles}
+settings in \code{control.fixed} will have no effect. Until a more elegant
+alternative has been implemented, use explicit \code{mean.linear} and
+\code{prec.linear} specifications in each \code{model="linear"} component
+instead. For quantiles, use the top-level \code{quantiles} option; for
+posterior CDF values, apply \code{INLA::inla.pmarginal()} to the elements of
+\code{marginals.fixed}.
 
 The following \code{inla()} options have inlabru specific defaults:
 \describe{
