@@ -849,10 +849,13 @@ bru_options_default <- function() {
     #'
     #' Warning:
     #'   Due to how inlabru currently constructs the `inla()` call, the `mean`,
-    #'   `prec`, `mean.intercept`, and `prec.intercept` settings in
-    #'   `control.fixed` will have no effect. Until a more elegant alternative
-    #'   has been implemented, use explicit `mean.linear` and `prec.linear`
-    #'   specifications in each `model="linear"` component instead.
+    #'   `prec`, `mean.intercept`, `prec.intercept`, `cdf` and `quantiles`
+    #'   settings in `control.fixed` will have no effect. Until a more elegant
+    #'   alternative has been implemented, use explicit `mean.linear` and
+    #'   `prec.linear` specifications in each `model="linear"` component
+    #'   instead. For quantiles, use the top-level `quantiles` option; for
+    #'   posterior CDF values, apply `INLA::inla.pmarginal()` to the elements of
+    #'   `marginals.fixed`.
     #'
     #'   The following `inla()` options have inlabru specific defaults:
     #'   \describe{
