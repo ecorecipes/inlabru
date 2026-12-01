@@ -5,7 +5,7 @@
 \title{Posteriors of SPDE hyper parameters and Matern correlation or
 covariance function.}
 \usage{
-spde.posterior(result, name, what = "range", quantile = 0.95)
+spde.posterior(result, name, what = "range", quantile = 0.95, alpha = NULL)
 }
 \arguments{
 \item{result}{An object inheriting from \code{inla}.}
@@ -17,6 +17,11 @@ spde.posterior(result, name, what = "range", quantile = 0.95)
 "matern.correlation" or "matern.covariance".}
 
 \item{quantile}{The target credible probability. Default 0.95.}
+
+\item{alpha}{The SPDE operator order alpha of the model, which gives the
+smoothness nu = alpha - d/2 of the Matern correlation and covariance
+curves. By default the model's \code{alpha} if the model object records it,
+and otherwise 2.}
 }
 \value{
 A \code{prediction} object.

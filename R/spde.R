@@ -181,6 +181,10 @@ materncov.bands <- function(
 #'   `names(result$summary.random)`.
 #' @param what One of "range", "log.range", "variance", "log.variance",
 #'   "matern.correlation" or "matern.covariance".
+#' @param alpha The SPDE operator order alpha of the model, which gives the
+#'   smoothness nu = alpha - d/2 of the Matern correlation and covariance
+#'   curves. By default the model's `alpha` if the model object records it,
+#'   and otherwise 2.
 #' @inheritParams materncov.bands
 #' @return A `prediction` object.
 #'
@@ -247,11 +251,20 @@ materncov.bands <- function(
 #' }
 #' }
 #'
-spde.posterior <- function(result, name, what = "range", quantile = 0.95) {
+spde.posterior <- function(
+  result,
+  name,
+  what = "range",
+  quantile = 0.95,
+  alpha = NULL
+) {
   stopifnot(bru_safe_inla(multicore = TRUE))
 
   spdespec <- as_bru_comp_list(result)[[name]]$main$model
   spderesult <- INLA::inla.spde.result(result, name, spdespec)
+  if (is.null(alpha)) {
+    alpha <- if (is.null(spdespec[["alpha"]])) 2 else spdespec[["alpha"]]
+  }
 
   if (what == "matern.correlation" || what == "matern.covariance") {
     xmax <- exp(spderesult$summary.log.range.nominal[["0.975quant"]]) * 1.2
@@ -272,7 +285,7 @@ spde.posterior <- function(result, name, what = "range", quantile = 0.95) {
         dist = x,
         log.range = log.range,
         log.variance = NULL,
-        alpha = 2,
+        alpha = alpha,
         quantile = quantile
       )
     } else {
@@ -283,7 +296,7 @@ spde.posterior <- function(result, name, what = "range", quantile = 0.95) {
         dist = x,
         log.range = log.range,
         log.variance = log.variance,
-        alpha = 2,
+        alpha = alpha,
         quantile = quantile
       )
     }
