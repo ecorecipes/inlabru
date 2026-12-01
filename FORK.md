@@ -32,10 +32,12 @@ meant for upstream. This fork is not a separate line of development.
 | `fix/012-materncov-bands-correlation-swapped` | `materncov.bands()`: the correlation band's lower and upper bounds are swapped |
 | `fix/013-materncov-bands-covariance-sd0` | `materncov.bands()`: no covariance band when the log-variance sd is 0 |
 | `fix/014-spde-posterior-alpha` | `spde.posterior()` draws the Matern curves with alpha = 2 for every model |
+| `fix/015-lgcp-ic-intercept-only-nan` | `lgcp_IC()` gives NaN criteria for an intercept-only predictor |
+| `fix/016-control-fixed-cdf-no-effect` | `control.fixed`'s `cdf` and `quantiles` have no effect through `bru()` (documented) |
 
 Each commit message explains the bug, the fix and the tests. The commits on
-`fixes` are the topic commits applied in order; the tests of 006–014 are in
-new test files of their own. The default behaviour is
+`fixes` are the topic commits applied in order; the tests of 006–015 are in
+new test files of their own (016 changes documentation only). The default behaviour is
 unchanged, apart from the bug fixes themselves. For example,
 `bru_method$finite_diff` still defaults to `"forward"`, with the same steps as
 before.
