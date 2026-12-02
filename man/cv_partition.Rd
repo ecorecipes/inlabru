@@ -25,7 +25,8 @@ partitions to be created}
 
 \item{chess}{chessboard partitioning}
 
-\item{\dots}{Unused.}
+\item{\dots}{Passed on to \code{\link[fmesher:fm_nonconvex_hull]{fmesher::fm_nonconvex_hull()}}, whose extent the
+grid covers (for example \code{convex}).}
 }
 \value{
 a partitioned sf object as required or a list of partitioned sf

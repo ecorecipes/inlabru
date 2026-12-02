@@ -14,7 +14,8 @@
 #' @param nrows number of rows of grids that are required
 #' @param ncols number of columns of grids that are required
 #' @param chess chessboard partitioning
-#' @param \dots Unused.
+#' @param \dots Passed on to [fmesher::fm_nonconvex_hull()], whose extent the
+#'   grid covers (for example `convex`).
 #' @return a partitioned sf object as required or a list of partitioned sf
 #'   objects if chess is TRUE
 #'
