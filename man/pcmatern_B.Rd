@@ -15,15 +15,15 @@ inla.spde2.pcmatern_B(mesh, ..., B)
 \item{forward}{logical; if \code{TRUE} (default), the basis functions are
 constructed in forward order; otherwise in reverse order.}
 
-\item{method}{Character; one of \code{"laplace"} (default), \code{"graphdistance"} or
-\code{"graphlaplace"}. The method used to construct the basis functions. See
-Details.}
+\item{method}{Character; one of \code{"graphdistance"} (default), \code{"laplace"},
+\code{"laplace2"}, \code{"graphlaplace"} or \code{"graphlaplace2"}. The method used to
+construct the basis functions. See Details.}
 
-\item{alpha}{Numeric; only used if \code{method = "laplace"}. The approximate
-Laplacian power used to construct the basis functions. Default is
+\item{alpha}{Numeric; not used if \code{method = "graphdistance"}. The
+approximate Laplacian power used to construct the basis functions. Must be
+in the range \verb{[1, 2]}. Default is \code{1}; \code{NULL} gives
 \code{(1 + fm_manifold_dim(mesh)) / 2}, which gives an approximately linear
-function along the shortest path. Must be in the range \verb{[1, 2]}. See
-Details.}
+function along the shortest path. See Details.}
 }
 \value{
 A sparse matrix of class \code{dgCMatrix}, where each column
@@ -39,22 +39,25 @@ The hierarchical basis functions are constructed by iteratively
 adding basis functions centered at the point furthest away from the
 previously added basis functions. The radius of each basis function is
 equal to the distance to the previously added basis functions at the time
-of addition. Three methods are available to construct the basis functions:
+of addition. Five methods are available to construct the basis functions:
 \describe{
-\item{\code{laplace}}{The basis functions are constructed using a combination
-of
-two operators, the Laplacian and the squared Laplacian (the biharmonic
-operator). This approximates the Laplacian raised to the power \code{alpha}. The
-default value for \code{alpha} gives an approximately linear function along the
-shortest path.one based on the standard FEM stiffness matrix, and one based
-on the graph Laplacian. The \code{alpha} parameter controls the weight between
-the two operators, with \code{alpha = 1} using only the Laplacian and \code{alpha = 2}
-using only the squared Laplacian.}
-\item{\code{graphdistance}}{The basis functions are constructed using a simple
-neighbour distance-based approach, where the basis function value
+\item{\code{graphdistance}}{The basis functions are constructed using a
+simple neighbour distance-based approach, where the basis function value
 decreases by equal amounts for each traversed edge.}
-\item{\code{graphlaplace}}{The basis functions are constructed using the
-graph Laplacian only.}
+\item{\code{laplace}}{The basis functions are constructed using a combination
+of two operators based on the standard FEM stiffness matrix, the Laplacian
+and the squared Laplacian (the biharmonic operator). This approximates the
+Laplacian raised to the power \code{alpha}; \code{alpha = (1 + d) / 2} gives an
+approximately linear function along the shortest path. The \code{alpha}
+parameter controls the weight between the two operators, with \code{alpha = 1}
+using only the Laplacian and \code{alpha = 2} using only the squared
+Laplacian.}
+\item{\code{laplace2}}{As \code{laplace}, but with the weighted sum of the two
+operators solved for at once, instead of the weighted sum of the two
+solutions.}
+\item{\code{graphlaplace}, \code{graphlaplace2}}{As \code{laplace} and \code{laplace2},
+with the graph Laplacian of the mesh's neighbourhood graph in place of the
+FEM stiffness matrix.}
 }
 }
 \section{Functions}{
