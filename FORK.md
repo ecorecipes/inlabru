@@ -36,11 +36,14 @@ meant for upstream. This fork is not a separate line of development.
 | `fix/016-control-fixed-cdf-no-effect` | `control.fixed`'s `cdf` and `quantiles` have no effect through `bru()` (documented) |
 | `fix/017-hierarchical-basis-documented-defaults` | `make_hierarchical_mesh_basis()` documents `method = "laplace"` and `alpha = (1 + d) / 2` as defaults, but uses `"graphdistance"` and `alpha = 1` (documented) |
 | `fix/018-cv-partition-dots-unused` | `cv_partition()` documents `...` as unused, but passes it to `fm_nonconvex_hull()` (documented) |
-| `fix/019-cv-partition-grid-defaults` | `cv_partition()` fails with its default (`NULL`) grid arguments unless given `nrows` and `ncols`, or `resolution` alone (not on `fixes` yet: it changes behaviour, for the calls that failed) |
+| `fix/019-cv-partition-grid-defaults` | `cv_partition()` fails with its default (`NULL`) grid arguments unless given `nrows` and `ncols`, or `resolution` alone |
 
 Each commit message explains the bug, the fix and the tests. The commits on
-`fixes` are the topic commits applied in order; the tests of 006–015 are in
-new test files of their own (016–018 change documentation only). The default behaviour is
+`fixes` are the topic commits applied in order; the tests of 006–015 and 019
+are in new test files of their own (016–018 change documentation only). 019
+changes behaviour only where `cv_partition()` failed: without grid arguments
+it takes terra's default grid of 10 rows and 10 columns, and `resolution`
+takes precedence over `nrows` and `ncols`. The default behaviour is
 unchanged, apart from the bug fixes themselves. For example,
 `bru_method$finite_diff` still defaults to `"forward"`, with the same steps as
 before.
