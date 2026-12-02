@@ -10,9 +10,10 @@
 #'
 #' @param samplers A sf object containing region for which
 #' partitions to be created
-#' @param resolution resolution of the grids that are required
-#' @param nrows number of rows of grids that are required
-#' @param ncols number of columns of grids that are required
+#' @param resolution the size of the grid's cells; if given, `nrows` and
+#'   `ncols` are not used
+#' @param nrows number of rows of the grid (if `NULL`, terra's default, 10)
+#' @param ncols number of columns of the grid (if `NULL`, terra's default, 10)
 #' @param chess chessboard partitioning
 #' @param \dots Unused.
 #' @return a partitioned sf object as required or a list of partitioned sf
@@ -31,27 +32,18 @@ cv_partition <- function(
   ...
 ) {
   requireNamespace("terra")
-  # Create a grid for the given boundary
-  if (is.null(resolution)) {
-    grid <- terra::rast(
-      terra::ext(sf::st_as_sf(
-        fmesher::fm_nonconvex_hull(samplers, ...)
-      )),
-      crs = fmesher::fm_crs(samplers)$input,
-      nrows = nrows,
-      ncols = ncols
-    )
-  }
-
-  if (is.null(c(nrows, ncols))) {
-    grid <- terra::rast(
-      terra::ext(sf::st_as_sf(
-        fmesher::fm_nonconvex_hull(samplers, ...)
-      )),
-      crs = fmesher::fm_crs(samplers)$input,
-      resolution = resolution
-    )
-  }
+  # Create a grid for the given boundary, from the grid arguments given:
+  # terra's defaults for the others, and resolution instead of nrows and ncols.
+  grid_args <- list(
+    terra::ext(sf::st_as_sf(
+      fmesher::fm_nonconvex_hull(samplers, ...)
+    )),
+    crs = fmesher::fm_crs(samplers)$input
+  )
+  grid_args$nrows <- nrows
+  grid_args$ncols <- ncols
+  grid_args$resolution <- resolution
+  grid <- do.call(terra::rast, grid_args)
 
   gridPolygon <- terra::as.polygons(grid)
   if (isTRUE(chess)) {

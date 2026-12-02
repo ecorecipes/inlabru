@@ -17,11 +17,12 @@ cv_partition(
 \item{samplers}{A sf object containing region for which
 partitions to be created}
 
-\item{resolution}{resolution of the grids that are required}
+\item{resolution}{the size of the grid's cells; if given, \code{nrows} and
+\code{ncols} are not used}
 
-\item{nrows}{number of rows of grids that are required}
+\item{nrows}{number of rows of the grid (if \code{NULL}, terra's default, 10)}
 
-\item{ncols}{number of columns of grids that are required}
+\item{ncols}{number of columns of the grid (if \code{NULL}, terra's default, 10)}
 
 \item{chess}{chessboard partitioning}
 
