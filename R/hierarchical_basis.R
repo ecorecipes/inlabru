@@ -11,34 +11,37 @@
 #' @param mesh A `fmesher` object.
 #' @param forward logical; if `TRUE` (default), the basis functions are
 #'   constructed in forward order; otherwise in reverse order.
-#' @param method Character; one of `"laplace"` (default), `"graphdistance"` or
-#'   `"graphlaplace"`. The method used to construct the basis functions. See
-#'   Details.
-#' @param alpha Numeric; only used if `method = "laplace"`. The approximate
-#'   Laplacian power used to construct the basis functions. Default is
+#' @param method Character; one of `"graphdistance"` (default), `"laplace"`,
+#'   `"laplace2"`, `"graphlaplace"` or `"graphlaplace2"`. The method used to
+#'   construct the basis functions. See Details.
+#' @param alpha Numeric; not used if `method = "graphdistance"`. The
+#'   approximate Laplacian power used to construct the basis functions. Must be
+#'   in the range `[1, 2]`. Default is `1`; `NULL` gives
 #'   `(1 + fm_manifold_dim(mesh)) / 2`, which gives an approximately linear
-#'   function along the shortest path. Must be in the range `[1, 2]`. See
-#'   Details.
+#'   function along the shortest path. See Details.
 #' @details The hierarchical basis functions are constructed by iteratively
 #'   adding basis functions centered at the point furthest away from the
 #'   previously added basis functions. The radius of each basis function is
 #'   equal to the distance to the previously added basis functions at the time
-#'   of addition. Three methods are available to construct the basis functions:
+#'   of addition. Five methods are available to construct the basis functions:
 #'   \describe{
-#'     \item{`laplace`}{The basis functions are constructed using a combination
-#'       of
-#'  two operators, the Laplacian and the squared Laplacian (the biharmonic
-#'  operator). This approximates the Laplacian raised to the power `alpha`. The
-#'  default value for `alpha` gives an approximately linear function along the
-#'  shortest path.one based on the standard FEM stiffness matrix, and one based
-#'  on the graph Laplacian. The `alpha` parameter controls the weight between
-#'  the two operators, with `alpha = 1` using only the Laplacian and `alpha = 2`
-#'  using only the squared Laplacian.}
-#'    \item{`graphdistance`}{The basis functions are constructed using a simple
-#'  neighbour distance-based approach, where the basis function value
+#'     \item{`graphdistance`}{The basis functions are constructed using a
+#'  simple neighbour distance-based approach, where the basis function value
 #'  decreases by equal amounts for each traversed edge.}
-#'    \item{`graphlaplace`}{The basis functions are constructed using the
-#'  graph Laplacian only.}
+#'     \item{`laplace`}{The basis functions are constructed using a combination
+#'  of two operators based on the standard FEM stiffness matrix, the Laplacian
+#'  and the squared Laplacian (the biharmonic operator). This approximates the
+#'  Laplacian raised to the power `alpha`; `alpha = (1 + d) / 2` gives an
+#'  approximately linear function along the shortest path. The `alpha`
+#'  parameter controls the weight between the two operators, with `alpha = 1`
+#'  using only the Laplacian and `alpha = 2` using only the squared
+#'  Laplacian.}
+#'     \item{`laplace2`}{As `laplace`, but with the weighted sum of the two
+#'  operators solved for at once, instead of the weighted sum of the two
+#'  solutions.}
+#'     \item{`graphlaplace`, `graphlaplace2`}{As `laplace` and `laplace2`,
+#'  with the graph Laplacian of the mesh's neighbourhood graph in place of the
+#'  FEM stiffness matrix.}
 #'  }
 #' @returns A sparse matrix of class `dgCMatrix`, where each column
 #'   corresponds to a basis function.
